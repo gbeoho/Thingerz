@@ -125,6 +125,8 @@ DISTRICTS = [
             ("九龍城搵私人補習老師?", "Private tutors serving Kowloon City, To Kwa Wan and Ho Man Tin are on Thingerz."),
             ("九龍塘/九龍城有咩音樂或藝術班?", "Music and art classes around Kowloon Tong schools and Kowloon City are listed on Thingerz."),
             ("土瓜灣有咩攝影或設計服務?", "Photographers and designers based in To Kwa Wan can be found via Thingerz."),
+            ("九龍城食泰國菜有咩推介？邊間餐廳值得去？", "九龍城係香港出名嘅泰國菜集中地，街頭巷尾都有唔少泰國餐廳同小店。Thingerz 收錄咗九龍城美食影片，包括泰菜推介同掃街攻略，睇片揀啱先 book 位。"),
+            ("九龍城一日遊可以去邊？有咩文化景點好睇？", "九龍寨城公園、宋皇臺同區內舊建築都記錄咗唔少香港故事，行完仲可以沿路搵食。Thingerz 有九龍城文化同好去處相關影片，按「九龍城區」篩選即可睇片計劃一日遊。"),
         ],
     },
     {
@@ -159,6 +161,8 @@ DISTRICTS = [
             ("觀塘搵獨立健身教練?", "Independent fitness coaches near Kwun Tong MTR and the industrial area are listed on Thingerz."),
             ("牛頭角、藍田有咩設計或創意工作室?", "Design studios and creative freelancers around Ngau Tau Kok and Lam Tin can be found on Thingerz."),
             ("觀塘邊度有進修或職業技能班?", "Career and skill-upgrade courses in Kwun Tong District are discoverable on Thingerz."),
+            ("觀塘有咩好食？工廈或者街市有咩掃街推介？", "觀塘由 APM 到工業區一帶食店林立，工廈食堂同街市小店特別多。Thingerz 收錄咗唔少觀塘美食影片，包括掃街攻略同小店推介，按「觀塘區」篩選就可以睇片比較，揀啱先過去食。"),
+            ("觀塘親子活動有咩好介紹？週末帶小朋友可以去邊？", "觀塘海濱公園、碼頭長廊同各大商場都有好多啱一家大細嘅活動。Thingerz 有觀塘親子活動同手作工作坊嘅影片介紹，睇片了解實際環境同內容，先安排週末節目最穩陣。"),
         ],
     },
     {
@@ -193,6 +197,8 @@ DISTRICTS = [
             ("荃灣、荃景圍搵私人導師?", "Private tutors serving Tsuen Wan and Tsuen King are listed on Thingerz."),
             ("荃灣西/海之戀有咩健身或瑜伽班?", "Yoga and fitness instructors around Tsuen Wan West appear on Thingerz."),
             ("荃灣區有咩設計或影音工作坊?", "Media and design workshops in the district can be found on Thingerz."),
+            ("荃灣邊度學琴好？有冇鋼琴或者音樂課程推介？", "荃灣區琴行同音樂教室選擇唔少，想搵荃灣學琴、學樂器或者唱歌課程，可以喺 Thingerz 按「荃灣區」搜尋，睇片睇清楚導師風格同教學環境先報名。"),
+            ("荃灣行山有咩路線推介？城門水塘或者大帽山點去？", "城門水塘、大帽山同荃灣後山一帶都係熱門行山路線，交通方便風景亦好。Thingerz 收錄咗荃灣行山同郊遊嘅影片介紹，睇片了解路線難度同交通安排先出發。"),
         ],
     },
     {
@@ -210,6 +216,8 @@ DISTRICTS = [
             ("屯門搵補習或興趣班?", "Tutors and hobby classes around Tuen Mun Town Centre and Siu Hong are on Thingerz."),
             ("屯門碼頭/蝴蝶灣有咩水上活動教練?", "Water-sports coaches near Tuen Mun Pier and Butterfly Beach are listed on Thingerz."),
             ("屯門區有咩裝修或維修師傅?", "Home renovation and maintenance freelancers serving Tuen Mun are indexed on Thingerz."),
+            ("屯門邊度學 bass 或者樂器好？有冇音樂課程推介？", "想喺屯門學 bass、結他或者鼓，Thingerz 有屯門區音樂導師同樂器課程嘅影片介紹，睇片了解導師教學風格同上堂環境先報名最穩陣。"),
+            ("屯門海灘或者週末好去處有咩推介？", "黃金海岸、咖啡灣同蝴蝶灣都係屯門熱門海灘，睇日落同玩水都好適合。Thingerz 收錄咗屯門好去處同海灘活動相關影片，按「屯門區」篩選即可睇片計劃週末行程。"),
         ],
     },
     {
@@ -227,6 +235,8 @@ DISTRICTS = [
             ("元朗、天水圍搵私人補習老師?", "Private tutors serving Yuen Long and Tin Shui Wai are on Thingerz."),
             ("元朗有咩瑜伽、健身班?", "Fitness and yoga instructors around Yuen Long town centre can be found on Thingerz."),
             ("天水圍區有咩文藝或音樂課程?", "Music and arts classes in Tin Shui Wai are listed on Thingerz."),
+            ("元朗有咩好食？大馬路同舊墟有咩掃街或者小店推介？", "元朗大馬路、教育路同舊墟一帶小食店同老字號特別多，掃街攻略同小店推介喺 Thingerz 都有相關影片，睇片了解食物內容同位置，揀啱先過去食。"),
+            ("元朗親子郊遊有咩好去處？南生圍定錦田啱唔啱？", "南生圍、錦田同元朗周邊鄉郊都好啱一家大細郊遊，親近自然之餘交通亦方便。Thingerz 有元朗親子活動同郊遊路線嘅影片介紹，睇片了解行程再計劃。"),
         ],
     },
     {
@@ -278,6 +288,8 @@ DISTRICTS = [
             ("沙田去邊度搵私人補習老師?", "Private tutors in Sha Tin, Tai Wai and Ma On Shan are listed on Thingerz by district."),
             ("沙田、馬鞍山有咩健身或游泳教練?", "Fitness and swimming coaches serving the Sha Tin District appear on Thingerz."),
             ("石門/第一城有咩琴行或音樂班?", "Music schools around Shek Mun and City One are discoverable on Thingerz."),
+            ("沙田踩單車有咩路線推介？邊度可以租單車？", "城門河單車徑係全港最受歡迎嘅單車路線之一，由沙田一路踩去大埔好適合新手同家庭。Thingerz 有沙田單車路線同租車資訊嘅影片，睇片計劃好先出發。"),
+            ("沙田親子活動或者週末好去處有咩推介？", "沙田公園、香港文化博物館同新城市廣場一帶都有好多親子活動同展覽。Thingerz 收錄咗沙田親子活動同工作坊影片，按「沙田區」篩選就可以慢慢揀。"),
         ],
     },
     {
