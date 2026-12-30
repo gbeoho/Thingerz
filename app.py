@@ -232,6 +232,10 @@ TABLE_SCHEMAS = {
     'page_views': '''CREATE TABLE IF NOT EXISTS page_views (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        page TEXT, ip_hash TEXT, viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''',
     'upload_limits': '''CREATE TABLE IF NOT EXISTS upload_limits (
         ip_hash TEXT, day TEXT, cnt INTEGER DEFAULT 0, PRIMARY KEY(ip_hash, day))''',
+    'search_log': '''CREATE TABLE IF NOT EXISTS search_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        q TEXT, result_count INTEGER DEFAULT 0,
+        searched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''',
     'crawled_videos': '''CREATE TABLE IF NOT EXISTS crawled_videos (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        platform TEXT NOT NULL, platform_id TEXT NOT NULL,\n        sub_category TEXT, district TEXT, title TEXT, url TEXT,\n        thumbnail_url TEXT, author_name TEXT, author_url TEXT,\n        description TEXT, view_count INTEGER DEFAULT 0,\n        like_count INTEGER DEFAULT 0, comment_count INTEGER DEFAULT 0,\n        duration_sec INTEGER DEFAULT 0, published_at TEXT,\n        score REAL DEFAULT 0, updated_at TEXT,\n        district_confirmed INTEGER DEFAULT 0, sport_tag TEXT,\n        UNIQUE(platform, platform_id))''',
 }
 
@@ -1886,6 +1890,27 @@ def api_ping():
     return jsonify({'version': '1.2', 'api_key_set': bool(API_KEY), 'db_ok': True})
 
 
+@app.route('/api/search-stats')
+def api_search_stats():
+    """Day 28 數據檢討: 站內搜尋統計 — 總次數、零結果比例、熱門搜尋詞。"""
+    try:
+        db = get_db()
+        total = db.execute("SELECT COUNT(*) c FROM search_log").fetchone()['c']
+        zero = db.execute("SELECT COUNT(*) c FROM search_log WHERE result_count=0").fetchone()['c']
+        top = db.execute(
+            "SELECT q, COUNT(*) n, MAX(result_count) maxr FROM search_log "
+            "GROUP BY q ORDER BY n DESC LIMIT 20").fetchall()
+        db.close()
+        return jsonify({
+            'total_searches': total,
+            'zero_result': zero,
+            'zero_result_rate': round(zero / total * 100, 1) if total else 0,
+            'top_queries': [{'q': r['q'], 'count': r['n'], 'max_results': r['maxr']} for r in top],
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/bookmarks')
 def bookmarks():
     """收藏列表 — query param ?ids=cv_1,cv_2 由前端 localStorage 傳入, 顯示已收藏影片。"""
@@ -2051,11 +2076,24 @@ def _token_expand(toks):
     return list(out)
 
 
+def _log_search(q):
+    """Log a site-search query + result count for Day 28 analytics (熱門詞/零結果率)."""
+    try:
+        db = get_db()
+        db.execute("INSERT INTO search_log (q, result_count) VALUES (?, 0)", (q[:100],))
+        db.commit()
+        db.close()
+    except Exception:
+        pass
+
+
 @app.route('/search')
 def search():
     q = request.args.get('q', '').strip()
     if not q:
         return redirect(url_for('index'))
+    # Day 28 數據檢討: log every search query (count, zero-result rate, hot terms)
+    _log_search(q)
     all_videos = get_videos(search_all=True)  # full catalog for site search
     toks = _search_tokens(q) or [q]
     if len(toks) > 1:
@@ -2080,6 +2118,14 @@ def search():
                       for v in all_videos if any(_hit(v, t) for t in pool)]
             scored.sort(key=lambda x: x[:2])
             results = [v for _, _, v in scored[:60]]
+    # record actual result count for analytics (zero-result rate)
+    try:
+        db = get_db()
+        db.execute("UPDATE search_log SET result_count=? WHERE id=(SELECT MAX(id) FROM search_log)", (len(results),))
+        db.commit()
+        db.close()
+    except Exception:
+        pass
     return render_template('search.html', query=q, results=results, platform_config=PLATFORM_CONFIG)
 
 
