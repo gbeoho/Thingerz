@@ -1830,6 +1830,34 @@ def about():
     return render_template('about.html', about_content=content)
 
 
+@app.route('/privacy')
+def privacy():
+    content = _read_policy('privacy.txt', '私隱政策 Privacy Policy')
+    return render_template('about.html', about_content=content)
+
+
+@app.route('/terms')
+def terms():
+    content = _read_policy('terms.txt', '使用條款 Terms of Service')
+    return render_template('about.html', about_content=content)
+
+
+@app.route('/guidelines')
+def guidelines():
+    content = _read_policy('guidelines.txt', '收錄／下架準則 Content Guidelines')
+    return render_template('about.html', about_content=content)
+
+
+def _read_policy(fname, fallback_title):
+    """Read a .txt policy file; return its content (or a minimal fallback)."""
+    path = os.path.join(DATA_DIR, fname)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return f.read() or f'# {fallback_title}'
+    except Exception:
+        return f'# {fallback_title}'
+
+
 @app.route('/downloads')
 def downloads():
     return render_template('downloads.html')
