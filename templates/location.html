@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ district.short_en }} Services & Talent ({{ district.name_zh }}) | Thingerz{% endblock %}
+{% block title %}{{ district.name_zh }}好去處・服務・課程｜Thingerz 點搵你{% endblock %}
 {% block meta_description %}{{ district.intro_zh or district.intro }}{% endblock %}
-{% block og_title %}{{ district.short_en }} Services & Talent ({{ district.name_zh }}) | Thingerz{% endblock %}
+{% block og_title %}{{ district.name_zh }}好去處・服務・課程｜Thingerz 點搵你{% endblock %}
 {% block og_description %}{{ district.intro_zh or district.intro }}{% endblock %}
 
 {% block extra_head %}
@@ -68,8 +68,8 @@
             <span>/</span>
             <span class="current">{{ district.name_zh }}</span>
         </div>
-        <h1>Services &amp; Talent in {{ district.short_en }} ({{ district.name_zh }}) | Thingerz</h1>
-        <p class="page-subtitle">Micro-services, Tutors &amp; Creative Freelancers in {{ district.short_en }} — 點搵你</p>
+        <h1>{{ district.name_zh }}好去處・服務・人才｜Thingerz 點搵你</h1>
+        <p class="page-subtitle">{{ district.name_zh }} {{ district.short_en }} — 本地服務、課程、導師同好去處，睇片見真章</p>
         <p class="page-desc">{{ district.intro_zh or district.intro }}</p>
         <div class="location-cta">
             <a href="{{ url_for('news_list', district=district.name_zh) }}" class="btn btn-outline">睇本區好去處</a>
