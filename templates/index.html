@@ -12,10 +12,8 @@
                 <button type="submit">搜尋</button>
             </form>
             <div class="hero-entries">
-                <a href="{{ url_for('index') }}#featured" class="hero-entry">🎬 探索內容</a>
-                <a href="{{ url_for('search') }}" class="hero-entry">📍 搵本地服務</a>
-                <a href="{{ url_for('submit_video') }}" class="hero-entry">📤 提交影片・品牌・服務</a>
-            </div>
+                            <a href="{{ url_for('submit_video') }}" class="hero-entry hero-entry-primary">📤 提交影片・品牌・服務</a>
+                        </div>
             <div class="hero-hots">
                 <span class="hero-hot-label">熱門搜尋:</span>
                 <a class="hot-chip" href="{{ url_for('search', q='觀塘美食') }}">觀塘美食</a>
@@ -93,7 +91,7 @@
             今日推薦
         </h2>
         <div class="featured-strip">
-            {% for v in featured_videos[:5] %}
+            {% for v in today_picks %}
             <a href="{{ url_for('video_detail', video_id=v['id']) }}" class="fstrip-card">
                 <img src="{{ v['thumbnail_url'] }}" alt="{{ v['title_zh'] }}" loading="lazy">
                 <span class="fstrip-play"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span>

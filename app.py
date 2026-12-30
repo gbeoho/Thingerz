@@ -1812,9 +1812,12 @@ def index():
     # 精選影片: top 100 by view count, randomly show up to 8 each load
     pool = get_top_viewed(100)
     featured_videos = random.sample(pool, min(8, len(pool))) if pool else get_videos(limit=8)
+    # 今日推薦: a SEPARATE fresh batch, never overlapping 精選影片 (Day 5 fix)
+    _rest = [v for v in pool if v['id'] not in {x['id'] for x in featured_videos}]
+    today_picks = random.sample(_rest, min(5, len(_rest))) if _rest else featured_videos[:5]
     latest_news = get_news()[:4]
     latest_lifetips = get_lifetips()[:4]
-    return render_template('index.html', fun_categories=fun_categories, learning_categories=learning_categories, featured_videos=featured_videos, latest_news=latest_news, latest_lifetips=latest_lifetips, platform_config=PLATFORM_CONFIG)
+    return render_template('index.html', fun_categories=fun_categories, learning_categories=learning_categories, featured_videos=featured_videos, today_picks=today_picks, latest_news=latest_news, latest_lifetips=latest_lifetips, platform_config=PLATFORM_CONFIG)
 
 
 @app.route('/about')
