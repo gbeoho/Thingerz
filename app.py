@@ -374,6 +374,30 @@ def init_db():
             db.execute("ALTER TABLE submissions ADD COLUMN district TEXT")
     except Exception:
         pass
+    # Migration: backfill REAL publish date on news/lifetips from curated CSVs.
+    # The daily fetcher writes the IMPORT date (today) into `date`, so a persisted
+    # live DB shows "today" on every 好去處/生活小知識 card even though the CSV
+    # carries the real publish date. Fix: whenever the CSV has a row for the same
+    # id, overwrite the DB date with the CSV date (CSV is human-curated).
+    for _tbl, _csvf, _idcol in (('news', 'news.csv', 'id'), ('lifetips', 'lifetips.csv', 'id')):
+        try:
+            _ncols = [r[1] for r in db.execute(f"PRAGMA table_info({_tbl})").fetchall()]
+            if 'date' not in _ncols:
+                continue
+            _csv = os.path.join(DATA_DIR, _csvf)
+            if os.path.exists(_csv):
+                with open(_csv, 'r', encoding='utf-8-sig', newline='') as f:
+                    for row in csv.DictReader(f):
+                        _rid = (row.get(_idcol) or '').strip()
+                        _d = (row.get('date') or '').strip()
+                        if _rid and _d:
+                            db.execute(
+                                f"UPDATE {_tbl} SET date=? WHERE {_idcol}=? AND date!=?",
+                                (_d, _rid, _d))
+        except Exception:
+            pass
+    db.commit()
+
     # Migration: backfill EMPTY summary_zh on news/lifetips rows from the curated
     # CSVs (AEO quick-answer pack 2026-09-11). These tables are count0_only-seeded,
     # so a CSV-only change never reaches a persisted live DB — same guard pattern
@@ -1892,7 +1916,12 @@ def api_ping():
 
 @app.route('/api/search-stats')
 def api_search_stats():
-    """Day 28 數據檢討: 站內搜尋統計 — 總次數、零結果比例、熱門搜尋詞。"""
+    """Day 28 數據檢討: 站內搜尋統計 — 總次數、零結果比例、熱門搜尋詞。
+    PROTECTED: requires X-API-Key (same key as /api/content) — search terms are
+    visitor behaviour data and must not be public."""
+    provided = (request.headers.get('X-API-Key') or '').strip()
+    if not provided or provided != API_KEY:
+        return jsonify({'status': 'error', 'message': 'Invalid API key'}), 401
     try:
         db = get_db()
         total = db.execute("SELECT COUNT(*) c FROM search_log").fetchone()['c']
