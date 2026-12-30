@@ -2362,13 +2362,28 @@ def location_page(slug):
     # 本區精選: computed BEFORE svc filtering so it's stable. Prefer teaching/
     # service subs + real content, exclude orphan s007 and ad-like titles so the
     # featured rail shows 服務/興趣/好去處 相關影片, not 純廣告/無關內容.
+    # Day 10-11: show up to 10 curated picks (was 3) so district pages have real
+    # editorial value. Penalise off-topic titles (news/地產/純雜談) so the rail
+    # doesn't surface irrelevant videos just because they have high views.
     _AD_MARKERS = ('地產', '代理', '睇樓', '示範單位', '樓盤', '展銷', '招租', '放盤')
+    _OFFTOPIC = ('停電', '火警', '車禍', '新聞', '風暴', '暴雨', '水浸', '疫情',
+                 '確診', '頂手', '盤', '筍', '放售', '樓', '開幕優惠', '折扣')
+    def _featured_score(v):
+        title = v.get('title_zh') or ''
+        s = 0
+        if (v.get('subcategory_id') or '') in TEACHING_SUBS:
+            s += 10                       # 教學/服務優先
+        if v.get('district_confirmed'):
+            s += 4                        # 確認地區優先
+        if any(k in title for k in _OFFTOPIC):
+            s -= 30                       # 離題片降權
+        if not title.strip():
+            s -= 20                       # 冇標題
+        return s + min((v.get('view_count') or 0) / 100000, 8)
     _fpool = [v for v in vids
               if (v.get('subcategory_id') or '') != 's007'
               and not any(m in ((v.get('title_zh') or '') + (v.get('author_name') or '')) for m in _AD_MARKERS)]
-    featured = sorted(_fpool,
-                      key=lambda v: ((0 if (v.get('subcategory_id') or '') in TEACHING_SUBS else 1),
-                                     -(v.get('view_count') or 0)))[:3]
+    featured = sorted(_fpool, key=_featured_score, reverse=True)[:10]
     # 本區好去處: district-tagged 好去處 news (already published + non-foreign + date-sorted)
     district_news = [n for n in (get_news() or []) if n.get('district') == d['name_zh']][:3]
     # AEO coupling: life-tips (HowTo/answer content) relevant to this district, matched on
