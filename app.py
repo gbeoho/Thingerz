@@ -1219,6 +1219,9 @@ def sitemap():
     # Static pages
     add('/', priority=1.0, changefreq='daily')
     add('/about', priority=0.4)
+    add('/privacy', priority=0.3)
+    add('/terms', priority=0.3)
+    add('/guidelines', priority=0.3)
     add('/news', priority=0.8, changefreq='daily')
     add('/life-tips', priority=0.8, changefreq='daily')
     add('/track/fun', priority=0.6)
