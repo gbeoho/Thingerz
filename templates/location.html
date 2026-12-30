@@ -99,7 +99,7 @@
             <a href="{{ url_for('location_page', slug=district['slug'], svc=c['id']) }}" class="sticky-cat-chip {{ 'active' if selected_svc == c['id'] else '' }}">{{ c['name_zh'] }}</a>
             {% endfor %}
         </div>
-        <p style="font-size:.78rem;color:#6a6a80;margin:6px 0 0">按服務類型篩選：搵大埔音樂、體育或技能導師 — 直接睇佢嘅影片。</p>
+        <p style="font-size:.78rem;color:#6a6a80;margin:6px 0 0">按服務類型篩選：搵{{ district['name_zh'] }}音樂、體育或技能導師 — 直接睇佢嘅影片。</p>
     </div>
 </section>
 {% endif %}

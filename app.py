@@ -709,7 +709,7 @@ def _published_at_iso(s):
     return ''
 
 
-def get_videos(subcategory_id=None, category_id=None, track=None, direction=None, status='approved', district=None, limit=None):
+def get_videos(subcategory_id=None, category_id=None, track=None, direction=None, status='approved', district=None, limit=None, search_all=False):
     videos = read_csv('videos.csv')
     result = [v for v in videos if v.get('status', '') == status]
 
@@ -717,7 +717,13 @@ def get_videos(subcategory_id=None, category_id=None, track=None, direction=None
     try:
         db = get_db()
         crawl_rows = []
-        if district:
+        if search_all:
+            # Site search: consider the FULL crawled catalog (not per-sub top-10),
+            # otherwise searches miss most content (e.g. 大埔美食 surfaced 1).
+            crawl_rows.extend(db.execute(
+                "SELECT * FROM crawled_videos ORDER BY view_count DESC LIMIT 6000",
+                ()).fetchall())
+        elif district:
             # District pages need ALL confirmed rows for the district, not just
             # the top-10-per-sub slice — otherwise most district content is
             # invisible (e.g. 大埔 608 confirmed but only 5 surfaced).
@@ -2003,7 +2009,7 @@ def search():
     q = request.args.get('q', '').strip()
     if not q:
         return redirect(url_for('index'))
-    all_videos = get_videos()
+    all_videos = get_videos(search_all=True)  # full catalog for site search
     toks = _search_tokens(q) or [q]
     if len(toks) > 1:
         # drop generic scopes (香港 etc.) from compound queries so 香港品牌 → 品牌
@@ -2018,9 +2024,9 @@ def search():
 
     # AND first: precise (觀塘美食 → videos tagged 觀塘 whose content mentions 美食)
     results = [v for v in all_videos if all(_hit(v, t) for t in toks)]
-    if not results:
-        # OR fallback: multi-token OR (觀塘 OR 美食) or CJK-bigram expansion
-        # (婚禮攝影 → 婚禮/禮攝/攝影), ranked by #tokens matched then views, cap
+    # If AND is too sparse (<5), fall back to OR so a compound query like
+    # 大埔美食 doesn't surface just 1-2 hits when the district clearly has content.
+    if len(results) < 5:
         pool = _token_expand(toks)
         if len(toks) > 1 or set(pool) != set(toks):
             scored = [(-sum(_hit(v, t) for t in pool), -(v.get('view_count') or 0), v)
