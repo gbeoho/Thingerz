@@ -3532,10 +3532,14 @@ def _markdown_negotiation():
 
     If an AI crawler sends `Accept: text/markdown` for the homepage, return
     the llms-style Markdown summary instead of HTML — cheaper for LLMs to read.
+    ONLY when the client EXPLICITLY asks for markdown: `Accept: */*` (curl,
+    default browsers, link previews) must get normal HTML, otherwise every
+    bare request would be served the text version.
     """
-    if request.path == '/' and request.accept_mimetypes.best_match(
-            ['text/markdown', 'text/html']) == 'text/markdown':
-        return llms_txt()
+    if request.path == '/' and request.headers.get('Accept', ''):
+        accept = request.headers.get('Accept', '')
+        if 'text/markdown' in accept and 'text/html' not in accept:
+            return llms_txt()
 
 
 @app.after_request
