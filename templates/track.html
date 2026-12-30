@@ -40,6 +40,11 @@
                 </div>
                 <div class="card-info">
                     <h3 class="card-title">{{ video['title_zh'] }}</h3>
+                    <div class="card-meta">
+                        {% if video.get('author_name') %}<span class="card-author">{{ video['author_name'] }}</span>{% endif %}
+                        {% if (video.get('view_count') or 0) > 0 %}<span class="card-views">{{ video['view_count'] }} 次觀看</span>{% endif %}
+                        {% if video.get('submitted_date') %}<span class="card-date">📅 {{ video['submitted_date'][:10] }}</span>{% endif %}
+                    </div>
                     {% if video.get('submitter_name') %}<p class="card-submitter">投稿 by {{ video['submitter_name'] }}</p>{% endif %}
                     <div class="card-tags">
                         {% for raw in (video['tags'] or '').split('|')[:2] if raw.strip() %}{% for tag in raw.split('、') if tag.strip() %}<span class="tag">{{ tag.strip() }}</span>{% endfor %}{% endfor %}

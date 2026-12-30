@@ -86,6 +86,7 @@
                     <div class="card-meta">
                         {% if video.get('author_name') %}<span class="card-author">{{ video['author_name'] }}</span>{% endif %}
                         {% if (video.get('view_count') or 0) > 0 %}<span class="card-views">{{ video['view_count'] }} 次觀看</span>{% endif %}
+                        {% if video.get('submitted_date') %}<span class="card-date">📅 {{ video['submitted_date'][:10] }}</span>{% endif %}
                     </div>
                     {% if video.get('submitter_name') %}<p class="card-submitter">投稿 by {{ video['submitter_name'] }}</p>{% endif %}
                     <div class="card-tags">
