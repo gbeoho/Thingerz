@@ -23,6 +23,23 @@
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ (sub['name_zh'] ~ " 影片列表")|tojson }},
+  "itemListElement": [
+    {% for v in videos[:20] %}
+    {
+      "@type": "ListItem",
+      "position": {{ loop.index }},
+      "url": "https://thingerz.com/video/{{ v['id'] }}",
+      "name": {{ v.get('title_zh', '')|tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
 {% endblock %}
 {% block content %}
 <section class="page-hero">
