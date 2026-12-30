@@ -69,6 +69,10 @@
             <div class="video-info-section">
                 <div class="video-title-row">
                     <h1 class="video-title">{{ video['title_zh'] }}</h1>
+                    <button type="button" id="bookmarkBtn" class="btn btn-outline" style="flex-shrink:0" onclick="toggleBookmark('{{ video['id'] }}', this)">🔖 收藏</button>
+                </div>
+                <div id="bookmarkBar" style="display:none;margin-top:10px;padding:12px 16px;background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.18);border-radius:12px;font-size:.86rem;color:#a5b4fc">
+                    <strong>✅ 已收藏</strong> — 想返睇？上 <a href="{{ url_for('bookmarks') }}" style="color:#a5b4fc;text-decoration:underline">收藏列表</a> 或者再撳🔖取消。
                 </div>
                 <div class="video-summary" style="margin-top:14px;line-height:1.8">
                     {% set _intro = (video['description_zh'] or '').split('\n')[0]|trim %}
@@ -296,6 +300,24 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script>
+function toggleBookmark(vid, btn){
+    var saved = JSON.parse(localStorage.getItem('thingerz_bookmarks') || '[]');
+    var i = saved.indexOf(vid);
+    var bar = document.getElementById('bookmarkBar');
+    if(i >= 0){ saved.splice(i,1); btn.textContent = '🔖 收藏'; if(bar) bar.style.display='none'; }
+    else { saved.push(vid); btn.textContent = '🔖 已收藏'; if(bar) bar.style.display='block'; }
+    localStorage.setItem('thingerz_bookmarks', JSON.stringify(saved));
+}
+// 載入時還原收藏狀態
+(function(){
+    var btn = document.getElementById('bookmarkBtn');
+    if(!btn) return;
+    var vid = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+    var saved = JSON.parse(localStorage.getItem('thingerz_bookmarks') || '[]');
+    if(saved.indexOf(vid) >= 0) btn.textContent = '🔖 已收藏';
+})();
+</script>
 <script>
 (function() {
     var facade = document.querySelector('.video-facade');

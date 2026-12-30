@@ -1886,6 +1886,19 @@ def api_ping():
     return jsonify({'version': '1.2', 'api_key_set': bool(API_KEY), 'db_ok': True})
 
 
+@app.route('/bookmarks')
+def bookmarks():
+    """收藏列表 — query param ?ids=cv_1,cv_2 由前端 localStorage 傳入, 顯示已收藏影片。"""
+    raw = request.args.get('ids', '').strip()
+    ids = [x.strip() for x in raw.split(',') if x.strip()]
+    videos = []
+    for vid in ids:
+        v = get_video(vid)
+        if v:
+            videos.append(v)
+    return render_template('bookmarks.html', videos=videos, platform_config=PLATFORM_CONFIG)
+
+
 @app.route('/track/<track>')
 def track_page(track):
     if track not in ('fun', 'learning'):
