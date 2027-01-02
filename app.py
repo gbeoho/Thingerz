@@ -1834,6 +1834,43 @@ def get_top_viewed(limit=100):
     return result
 
 
+def _clean_latest(items, limit=6):
+    """最新內容 filter — 排除內地/廣告/淘寶片 (首頁「最新內容」唔出呢啲)."""
+    JUNK = ('淘寶', '淘宝', '拼多多', '京東', '京东', '開箱竟然', '開箱', '優惠碼',
+            '折扣', 'saily', '下載應用程式', '包郵', '¥', '￥', 'Taobao', 'taobao',
+            '回鄉', '內地生活', '大陸', '出租屋', '深圳', '廣州', '中山', '肇慶')
+    out = []
+    for it in items:
+        blob = str(it.get('title_zh') or '') + str(it.get('summary_zh') or '')
+        if any(k in blob for k in JUNK):
+            continue
+        out.append(it)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _hot_search_terms(limit=3):
+    """首頁熱門搜尋 chips — 由 search_log 攞真熱門詞, 冇數據就用預設.
+    Day 2027-01-02 首頁改版: chips 按 search-stats 熱門詞輪換."""
+    default = ['觀塘美食', '沙田親子好去處', '婚禮攝影']
+    try:
+        db = get_db()
+        rows = db.execute(
+            "SELECT q, COUNT(*) n FROM search_log WHERE q!='' "
+            "GROUP BY q ORDER BY n DESC LIMIT ?", (limit,)).fetchall()
+        db.close()
+        if rows and len(rows) >= 1:
+            terms = [r['q'] for r in rows if (r['q'] or '').strip()]
+            # 排除太短/單字
+            terms = [t for t in terms if len(t) >= 2][:limit]
+            if terms:
+                return terms
+    except Exception:
+        pass
+    return default
+
+
 def _district_video_counts():
     """18 區影片數 (真數字, 供首頁 18 區入口)."""
     counts = {}
@@ -1866,15 +1903,16 @@ def index():
     for d in geo.DISTRICTS:
         districts_with_count.append({**d, 'count': _district_counts.get(d['name_zh'], 0)})
     # 三條路徑: 好去處 / 課程同服務 / 本地小店
-    _latest_news = get_news()[:6]
-    _latest_lifetips = get_lifetips()[:4]
+    _latest_news = _clean_latest(get_news()[:20], 3)
+    _latest_lifetips = _clean_latest(get_lifetips()[:20], 3)
     latest_news = _latest_news
     latest_lifetips = _latest_lifetips
+    hot_terms = _hot_search_terms(3)
     return render_template('index.html',
         fun_categories=fun_categories, learning_categories=learning_categories,
         featured_videos=featured_videos,
         latest_news=latest_news, latest_lifetips=latest_lifetips,
-        districts=districts_with_count, platform_config=PLATFORM_CONFIG)
+        districts=districts_with_count, hot_terms=hot_terms, platform_config=PLATFORM_CONFIG)
 
 
 @app.route('/about')
