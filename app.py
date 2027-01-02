@@ -705,6 +705,21 @@ def _published_ago_days(s):
         return float('inf')
 
 
+@app.template_filter('date_short')
+def _filter_date_short(val):
+    """將日期/時間戳 format 做 YYYY-MM-DD. 空/無效 → '' (唔顯示)."""
+    if not val:
+        return ''
+    s = str(val).strip()
+    m = re.match(r'(\d{4})[-/](\d{1,2})[-/](\d{1,2})', s)
+    if m:
+        try:
+            return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        except Exception:
+            return ''
+    return ''
+
+
 def _published_at_iso(s):
     """Normalize any stored published_at into a full ISO-8601 datetime with
     timezone (YYYY-MM-DDTHH:MM:SS+08:00), for schema VideoObject.uploadDate.
@@ -908,6 +923,8 @@ def get_videos(subcategory_id=None, category_id=None, track=None, direction=None
                     'id': vid,
                     'subcategory_id': subcategory_id,
                     'category_id': cat_id,
+                    'district': cr['district'] or '',
+                    'district_confirmed': cr['district_confirmed'],
                     'platform': cr['platform'],
                     'platform_id': cr['platform_id'],
                     'title_zh': cr['title'] or '',
@@ -1841,13 +1858,18 @@ def _MAINLAND_JUNK():
 
 
 def _clean_latest(items, limit=6):
-    """最新內容 filter — 排除內地/廣告/淘寶片 (首頁「最新內容」唔出呢啲)."""
-    JUNK = _MAINLAND_JUNK
+    """最新內容 filter — 排除內地/廣告/淘寶片 + 假日期 (首頁「最新內容」唔出呢啲).
+    假日期 = date 係今日/未來 (匯入日冒充發布日), 冇真日期亦唔顯示."""
     junk = _MAINLAND_JUNK()
+    today = datetime.now().strftime('%Y-%m-%d')
     out = []
     for it in items:
         blob = str(it.get('title_zh') or '') + str(it.get('summary_zh') or '')
         if any(k in blob for k in junk):
+            continue
+        # 假日期 filter: date 係今日/未來 → 跳過 (匯入日冒充發布日)
+        d = str(it.get('date') or '')[:10]
+        if d in (today, '') or d >= today:
             continue
         out.append(it)
         if len(out) >= limit:
@@ -1900,10 +1922,56 @@ def index():
     fun_categories = [c for c in categories if c.get('track', '') == 'fun']
     learning_categories = [c for c in categories if c.get('track', '') == 'learning']
     # 本週精選 (合併 今日推薦+精選影片, 一個區塊 8-12 卡, 唔重複)
-    _pool = get_top_viewed(200)
     _junk = _MAINLAND_JUNK()
+    # 先由 DB 攞有地區標籤 + 屬 好去處/課程/服務 嘅片 (對應首頁承諾)
+    _pool = []
+    try:
+        db = get_db()
+        _rows = db.execute(
+            "SELECT * FROM crawled_videos WHERE district IS NOT NULL AND district != '' "
+            "ORDER BY view_count DESC LIMIT 200").fetchall()
+        db.close()
+        for _cr in _rows:
+            _sc = str(_cr['sub_category'] or '')
+            _num = _sc[1:] if _sc[:1] == 's' and _sc[1:].isdigit() else ''
+            _pool.append({
+                'id': 'cv_' + str(_cr['id']),
+                'subcategory_id': _sc, 'category_id': '',
+                'platform': _cr['platform'], 'platform_id': _cr['platform_id'],
+                'title_zh': _cr['title'] or '', 'title_en': '',
+                'description_zh': _cr['description'] or '', 'description_en': '',
+                'thumbnail_url': _cr['thumbnail_url'] or f"https://img.youtube.com/vi/{_cr['platform_id']}/hqdefault.jpg",
+                'aspect_ratio': '16:9',
+                'tags': _cr['district'] or '', 'district': _cr['district'] or '',
+                'district_confirmed': _cr['district_confirmed'],
+                'status': 'approved', 'track': 'fun', 'direction': 'fun',
+                'author_name': _cr['author_name'] or '',
+                'view_count': _cr['view_count'] or 0, 'like_count': 0, 'comment_count': 0,
+                'duration_sec': _cr['duration_sec'] or 0,
+                'submitted_date': _cr['published_at'] or '', 'published_at': _cr['published_at'] or '',
+            })
+    except Exception:
+        pass
+    # 唔夠先補 top viewed (冇區但高觀看)
+    if len(_pool) < 10:
+        _extra = get_top_viewed(300)
+        _pool += [v for v in _extra if v['id'] not in {x['id'] for x in _pool}]
     _pool = [v for v in _pool if not any(k in str(v.get('title_zh') or '') + str(v.get('description_zh') or '') for k in _junk)]
-    featured_videos = random.sample(_pool, min(10, len(_pool))) if _pool else get_videos(limit=10)
+    # 精選人工揀: 優先 有地區標籤 + 屬 好去處/課程/服務 類 (對應首頁承諾)
+    _GOOD_FEATURED = {'s009','s010','s011','s012','s013','s014','s023','s024','s026','s029','s030',
+                      's031','s032','s034','s041','s058','s059','s062','s070','s071','s079','s080'}
+    _DISTRICTS = {'中西區','灣仔區','東區','南區','油尖旺區','深水埗區','九龍城區','黃大仙區','觀塘區',
+                  '葵青區','荃灣區','屯門區','元朗區','北區','大埔區','沙田區','西貢區','離島區'}
+    def _has_district(v):
+        return bool(v.get('district') or (v.get('tags') or '').split('|')[0].strip() in _DISTRICTS)
+    def _feat_key(v):
+        return (1 if _has_district(v) else 0,
+                1 if v.get('subcategory_id') in _GOOD_FEATURED or v.get('sub_category') in _GOOD_FEATURED else 0,
+                v.get('view_count') or 0)
+    _pool.sort(key=_feat_key, reverse=True)
+    _picks = _pool[:30]
+    random.shuffle(_picks)
+    featured_videos = _picks[:10] if _picks else get_videos(limit=10)
     # 每區影片數 (真數字, 供 18 區入口)
     _district_counts = _district_video_counts()
     districts_with_count = []

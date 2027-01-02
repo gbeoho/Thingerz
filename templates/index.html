@@ -73,12 +73,16 @@
                 <div class="card-info">
                     <h3 class="card-title">{{ video['title_zh'] }}</h3>
                     <div class="card-meta">
+                        {% set _dtag = (video.get('district') or (video['tags'] or '').split('|')[0].strip() if video.get('tags') else '') %}
+                        {% if _dtag and _dtag in ['中西區','灣仔區','東區','南區','油尖旺區','深水埗區','九龍城區','黃大仙區','觀塘區','葵青區','荃灣區','屯門區','元朗區','北區','大埔區','沙田區','西貢區','離島區'] %}<span class="tag">{{ _dtag }}</span>{% endif %}
                         {% if video.get('author_name') %}<span class="card-author">{{ video['author_name'] }}</span>{% endif %}
                         {% if (video.get('view_count') or 0) > 0 %}<span class="card-views">{{ video['view_count'] }} 次觀看</span>{% endif %}
-                        {% if video.get('submitted_date') %}<span class="card-date">{{ video['submitted_date'] }}</span>{% endif %}
+                        {% set _d = (video.get('published_at') or video.get('submitted_date') or '')|date_short %}
+                        {% if _d %}<span class="card-date">{{ _d }}</span>{% endif %}
                     </div>
                     <div class="card-tags">
-                        {% for raw in (video['tags'] or '').split('|')[:2] if raw.strip() %}{% for tag in raw.split('、') if tag.strip() %}<span class="tag">{{ tag.strip() }}</span>{% endfor %}{% endfor %}
+                        {% set _districts = ['中西區','灣仔區','東區','南區','油尖旺區','深水埗區','九龍城區','黃大仙區','觀塘區','葵青區','荃灣區','屯門區','元朗區','北區','大埔區','沙田區','西貢區','離島區'] %}
+                        {% for raw in (video['tags'] or '').split('|')[:3] if raw.strip() %}{% for tag in raw.split('、') if tag.strip() and tag.strip() not in _districts %}<span class="tag">{{ tag.strip() }}</span>{% endfor %}{% endfor %}
                     </div>
                 </div>
             </a>
@@ -161,7 +165,8 @@
                     <img src="{% if item.get('video_id') %}https://img.youtube.com/vi/{{ item['video_id'] }}/hqdefault.jpg{% else %}{{ item['image_url'] }}{% endif %}" alt="{{ item['title_zh'] }}" loading="lazy">
                 </div>
                 <div class="news-info">
-                    <time class="news-date">{{ item['date'] }}</time>
+                    {% set _d = item['date']|date_short %}
+                    {% if _d %}<time class="news-date">{{ _d }}</time>{% endif %}
                     <h3><a href="{{ url_for('news_detail', news_id=item['id']) }}">{{ item['title_zh'] }}</a></h3>
                 </div>
             </article>
@@ -172,7 +177,8 @@
                     <img src="{% if tip.get('video_id') %}https://img.youtube.com/vi/{{ tip['video_id'] }}/hqdefault.jpg{% else %}{{ tip['image_url'] }}{% endif %}" alt="{{ tip['title_zh'] }}" loading="lazy">
                 </div>
                 <div class="news-info">
-                    <time class="news-date">{{ tip['date'] }}</time>
+                    {% set _d = tip['date']|date_short %}
+                    {% if _d %}<time class="news-date">{{ _d }}</time>{% endif %}
                     <h3><a href="{{ url_for('lifetips_detail', tip_id=tip['id']) }}">{{ tip['title_zh'] }}</a></h3>
                 </div>
             </article>
