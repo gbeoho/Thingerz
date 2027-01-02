@@ -99,7 +99,7 @@
             <a href="{{ url_for('location_page', slug=district['slug'], svc=c['id']) }}" class="sticky-cat-chip {{ 'active' if selected_svc == c['id'] else '' }}">{{ c['name_zh'] }}</a>
             {% endfor %}
         </div>
-        <p style="font-size:.78rem;color:#6a6a80;margin:6px 0 0">按服務類型篩選：搵{{ district['name_zh'] }}音樂、體育或技能導師 — 直接睇佢嘅影片。</p>
+        <p style="font-size:.78rem;color:#4b5563;margin:6px 0 0">按服務類型篩選：搵{{ district['name_zh'] }}音樂、體育或技能導師 — 直接睇佢嘅影片。</p>
     </div>
 </section>
 {% endif %}
@@ -244,12 +244,12 @@
     <div class="container" style="max-width:860px">
         <h2 class="section-title">{{ district.name_zh }} 常見問題 / {{ district.short_en }} FAQ</h2>
         {% for f in district['faqs'] %}
-        <div style="padding:18px 22px;background:#11111d;border:1px solid rgba(255,255,255,.05);border-radius:14px;margin-bottom:12px">
+        <div style="padding:18px 22px;background:#ffffff;border:1px solid rgba(17,17,29,.10);border-radius:14px;margin-bottom:12px">
             <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px">{{ f[0] }}</h3>
-            <p style="font-size:.9rem;color:#9898b0;line-height:1.6">{{ f[1] }} <a href="{{ url_for('search') }}" style="color:#818cf8">Thingerz 點搵你</a></p>
+            <p style="font-size:.9rem;color:#4b5563;line-height:1.6">{{ f[1] }} <a href="{{ url_for('search') }}" style="color:#818cf8">Thingerz 點搵你</a></p>
         </div>
         {% endfor %}
-        <p style="font-size:.78rem;color:#6a6a80;margin-top:18px;line-height:1.7">
+        <p style="font-size:.78rem;color:#4b5563;margin-top:18px;line-height:1.7">
             想喺 {{ district.name_zh }} 搵服務或人才？喺 Thingerz 搜尋就得 — 全港 18 區嘅本地專業人士、微服務同創意人才一次過盤點。
             Looking for services or talent in {{ district.name_en }}? Search on Thingerz 點搵你.
         </p>

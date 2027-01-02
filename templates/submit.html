@@ -13,16 +13,16 @@
     <div class="container form-container">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px">
             <div style="background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.15);border-radius:14px;padding:14px 16px">
-                <strong style="color:#a5b4fc">📈 免費曝光</strong>
-                <p style="font-size:.82rem;color:#9898b0;margin-top:4px">你嘅影片會展示喺對應分類同地區頁面，等街坊搵到你</p>
+                <strong style="color:#4f46e5">📈 免費曝光</strong>
+                <p style="font-size:.82rem;color:#4b5563;margin-top:4px">你嘅影片會展示喺對應分類同地區頁面，等街坊搵到你</p>
             </div>
             <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.15);border-radius:14px;padding:14px 16px">
                 <strong style="color:#34d399">🆓 完全免費</strong>
-                <p style="font-size:.82rem;color:#9898b0;margin-top:4px">提交同收錄都免費，無隱藏收費</p>
+                <p style="font-size:.82rem;color:#4b5563;margin-top:4px">提交同收錄都免費，無隱藏收費</p>
             </div>
             <div style="background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.15);border-radius:14px;padding:14px 16px">
                 <strong style="color:#f472b6">✍️ 保留版權</strong>
-                <p style="font-size:.82rem;color:#9898b0;margin-top:4px">只做嵌入播放，保留創作 credit 同原片連結</p>
+                <p style="font-size:.82rem;color:#4b5563;margin-top:4px">只做嵌入播放，保留創作 credit 同原片連結</p>
             </div>
         </div>
         {% if success %}
@@ -44,7 +44,7 @@
                         </div>
                         {% else %}
                         <p>你的影片已成功提交，正在等待審核。審核通過後將自動顯示在對應的分類頁面中。</p>
-                        <p style="font-size:.85rem;color:#9898b0;margin-top:6px">⏳ 提交後會盡快審核 — 通過後會自動上架。</p>
+                        <p style="font-size:.85rem;color:#4b5563;margin-top:6px">⏳ 提交後會盡快審核 — 通過後會自動上架。</p>
                         {% endif %}
                         <a href="{{ url_for('submit_video') }}" class="btn btn-primary">提交另一部影片</a>
                         <a href="https://wa.me/?text={{ ('我啱啱喺 Thingerz 提交咗影片，你都可以分享你嘅作品或服務 — thingerz.com/submit') | urlencode }}" target="_blank" rel="noopener" class="btn btn-outline">推薦另一位創作者</a>

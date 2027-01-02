@@ -64,7 +64,7 @@
             {% if news_item.get('summary_zh') %}
             <div class="quick-answer" style="margin:0 0 24px;padding:18px 20px;background:rgba(34,211,238,.07);border-left:4px solid #22d3ee;border-radius:12px">
                 <p style="font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#22d3ee;text-transform:uppercase;margin:0 0 8px">快速答案</p>
-                <p style="font-size:.98rem;line-height:1.7;color:#e4e4ed;margin:0">{{ news_item['summary_zh'] }}</p>
+                <p style="font-size:.98rem;line-height:1.7;color:#1a1a2e;margin:0">{{ news_item['summary_zh'] }}</p>
             </div>
             {% endif %}
 
@@ -72,7 +72,7 @@
             <div style="margin:0 0 24px;padding:16px 20px;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(236,72,153,.07));border:1px solid rgba(129,140,248,.28);border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
                 <div>
                     <p style="font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#818cf8;text-transform:uppercase;margin:0 0 4px">本區探索 / {{ set_district_zh }}</p>
-                    <p style="font-size:.95rem;color:#e4e4ed;margin:0;line-height:1.6">{{ set_district_zh }}嘅更多課程、服務、導師同好去處夾埋一齊睇。</p>
+                    <p style="font-size:.95rem;color:#1a1a2e;margin:0;line-height:1.6">{{ set_district_zh }}嘅更多課程、服務、導師同好去處夾埋一齊睇。</p>
                 </div>
                 <a href="{{ url_for('location_page', slug=news_district) }}" class="btn btn-outline" style="white-space:nowrap">探索{{ set_district_zh }} &rarr;</a>
             </div>
@@ -86,7 +86,7 @@
                         frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen loading="lazy"></iframe>
             </div>
-            <p style="font-size:.78rem;color:#6a6a80;margin-bottom:20px">
+            <p style="font-size:.78rem;color:#4b5563;margin-bottom:20px">
                 📺 直接收看影片：<a href="{{ news_item['video_url'] }}" target="_blank" rel="noopener" style="color:#818cf8">在 YouTube 開啟</a>
             </p>
             {% endif %}
@@ -99,18 +99,18 @@
             {% set share_url = request.url.split('?')[0] if request else 'https://thingerz.com' %}
             {% set share_url_enc = share_url | urlencode %}
             {% set share_text = (news_item['title_zh'] + ' - 好去處') | urlencode %}
-            <div style="margin:32px 0;padding:20px;background:#11111d;border-radius:16px;border:1px solid rgba(255,255,255,.05);text-align:center">
-                <p style="font-size:.9rem;font-weight:600;margin-bottom:14px;color:#e4e4ed">分享俾朋友，一齊發掘香港好去處 📍</p>
+            <div style="margin:32px 0;padding:20px;background:#ffffff;border-radius:16px;border:1px solid rgba(17,17,29,.10);text-align:center">
+                <p style="font-size:.9rem;font-weight:600;margin-bottom:14px;color:#1a1a2e">分享俾朋友，一齊發掘香港好去處 📍</p>
                     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
                     <button onclick="tzhShare('https://wa.me/?text={{ share_text }}%20{{ share_url_enc }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#25D366;color:#fff;border:none;cursor:pointer">WhatsApp</button>
                     <button onclick="tzhShare('https://www.facebook.com/sharer/sharer.php?u={{ share_url_enc }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#1877f2;color:#fff;border:none;cursor:pointer">Facebook</button>
                     <button onclick="tzhShare('https://t.me/share/url?url={{ share_url_enc }}&text={{ share_text }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#2AABEE;color:#fff;border:none;cursor:pointer">Telegram</button>
-                    <button onclick="tzhShare('https://twitter.com/intent/tweet?url={{ share_url_enc }}&text={{ share_text }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#000;color:#fff;border:1px solid rgba(255,255,255,.2);border:none;cursor:pointer">X</button>
-                    <button onclick="tzhShare('https://www.threads.net/intent/post?text={{ share_text }}%20{{ share_url_enc }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#000;color:#fff;border:1px solid rgba(255,255,255,.2);border:none;cursor:pointer">Threads</button>
+                    <button onclick="tzhShare('https://twitter.com/intent/tweet?url={{ share_url_enc }}&text={{ share_text }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#000;color:#fff;border:1px solid rgba(17,17,29,.4);border:none;cursor:pointer">X</button>
+                    <button onclick="tzhShare('https://www.threads.net/intent/post?text={{ share_text }}%20{{ share_url_enc }}')" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:#000;color:#fff;border:1px solid rgba(17,17,29,.4);border:none;cursor:pointer">Threads</button>
                     <button onclick="tzhShareIG()" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;border:none;cursor:pointer">Instagram</button>
                     <button onclick="navigator.clipboard.writeText('{{ share_url }}');this.textContent='✓ 已複製'" style="padding:9px 0;width:64px;border-radius:12px;font-size:.78rem;font-weight:700;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;cursor:pointer">複製</button>
                 </div>
-                <p style="font-size:.72rem;color:#6a6a80;margin-top:12px">更多好去處：<a href="https://thingerz.com" style="color:#818cf8">thingerz.com</a></p>
+                <p style="font-size:.72rem;color:#4b5563;margin-top:12px">更多好去處：<a href="https://thingerz.com" style="color:#818cf8">thingerz.com</a></p>
             </div>
         </div>
 

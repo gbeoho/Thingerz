@@ -72,7 +72,7 @@
             <a href="{{ url_for('news_list', district=d['name_zh']) }}" class="sticky-cat-chip{% if selected_district == d['name_zh'] %} active{% endif %}" title="{{ d['name_en'] }}">{{ d['name_zh'] }}</a>
             {% endfor %}
         </div>
-        <p style="font-size:.76rem;color:#6a6a80;margin-top:10px">按 18 區搵本地景點、活動同美食好去處</p>
+        <p style="font-size:.76rem;color:#4b5563;margin-top:10px">按 18 區搵本地景點、活動同美食好去處</p>
     </div>
     </div>
 </section>
@@ -82,7 +82,7 @@
         {% if selected_district %}
         <h2 style="font-size:1.25rem;margin-bottom:16px">{{ selected_district }} 好去處</h2>
         {% endif %}
-        <p style="font-size:.95rem;color:#a9a9c0;line-height:1.8;margin-bottom:24px">想搵香港好去處？無論係週末想行山放空、帶屋企人去親子景點、定係約朋友掃街食好嘢，喺度都可以按 18 區慢慢揀——由中西區文青打卡、離島水鄉漁村，到屯門菠蘿山大峽谷、下白泥日落，全部收錄實用攻略同交通貼士，慳返你盲試嘅時間。</p>
+        <p style="font-size:.95rem;color:#4b5563;line-height:1.8;margin-bottom:24px">想搵香港好去處？無論係週末想行山放空、帶屋企人去親子景點、定係約朋友掃街食好嘢，喺度都可以按 18 區慢慢揀——由中西區文青打卡、離島水鄉漁村，到屯門菠蘿山大峽谷、下白泥日落，全部收錄實用攻略同交通貼士，慳返你盲試嘅時間。</p>
         <div class="news-grid-full">
             {% for item in news_items %}
             <article class="news-card-full{% if loop.index > 6 %} news-hidden{% endif %}">
