@@ -1834,15 +1834,20 @@ def get_top_viewed(limit=100):
     return result
 
 
-def _clean_latest(items, limit=6):
-    """最新內容 filter — 排除內地/廣告/淘寶片 (首頁「最新內容」唔出呢啲)."""
-    JUNK = ('淘寶', '淘宝', '拼多多', '京東', '京东', '開箱竟然', '開箱', '優惠碼',
+def _MAINLAND_JUNK():
+    return ('淘寶', '淘宝', '拼多多', '京東', '京东', '開箱竟然', '開箱', '優惠碼',
             '折扣', 'saily', '下載應用程式', '包郵', '¥', '￥', 'Taobao', 'taobao',
             '回鄉', '內地生活', '大陸', '出租屋', '深圳', '廣州', '中山', '肇慶')
+
+
+def _clean_latest(items, limit=6):
+    """最新內容 filter — 排除內地/廣告/淘寶片 (首頁「最新內容」唔出呢啲)."""
+    JUNK = _MAINLAND_JUNK
+    junk = _MAINLAND_JUNK()
     out = []
     for it in items:
         blob = str(it.get('title_zh') or '') + str(it.get('summary_zh') or '')
-        if any(k in blob for k in JUNK):
+        if any(k in blob for k in junk):
             continue
         out.append(it)
         if len(out) >= limit:
@@ -1895,8 +1900,10 @@ def index():
     fun_categories = [c for c in categories if c.get('track', '') == 'fun']
     learning_categories = [c for c in categories if c.get('track', '') == 'learning']
     # 本週精選 (合併 今日推薦+精選影片, 一個區塊 8-12 卡, 唔重複)
-    pool = get_top_viewed(120)
-    featured_videos = random.sample(pool, min(10, len(pool))) if pool else get_videos(limit=10)
+    _pool = get_top_viewed(200)
+    _junk = _MAINLAND_JUNK()
+    _pool = [v for v in _pool if not any(k in str(v.get('title_zh') or '') + str(v.get('description_zh') or '') for k in _junk)]
+    featured_videos = random.sample(_pool, min(10, len(_pool))) if _pool else get_videos(limit=10)
     # 每區影片數 (真數字, 供 18 區入口)
     _district_counts = _district_video_counts()
     districts_with_count = []
