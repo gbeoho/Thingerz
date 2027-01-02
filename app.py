@@ -1834,21 +1834,47 @@ def get_top_viewed(limit=100):
     return result
 
 
+def _district_video_counts():
+    """18 區影片數 (真數字, 供首頁 18 區入口)."""
+    counts = {}
+    try:
+        db = get_db()
+        for r in db.execute("SELECT district, COUNT(*) c FROM crawled_videos WHERE district IS NOT NULL AND district!='' GROUP BY district").fetchall():
+            # district 欄可能係 '大埔區' 或 '大埔區、北區' 等, 拆開計
+            for d in str(r['district']).replace('、', '、').split('、'):
+                d = d.strip()
+                if d:
+                    counts[d] = counts.get(d, 0) + r['c']
+        db.close()
+    except Exception:
+        pass
+    return counts
+
+
 @app.route('/')
 def index():
     record_page_view('/')
     categories = get_categories()
     fun_categories = [c for c in categories if c.get('track', '') == 'fun']
     learning_categories = [c for c in categories if c.get('track', '') == 'learning']
-    # 精選影片: top 100 by view count, randomly show up to 8 each load
-    pool = get_top_viewed(100)
-    featured_videos = random.sample(pool, min(8, len(pool))) if pool else get_videos(limit=8)
-    # 今日推薦: a SEPARATE fresh batch, never overlapping 精選影片 (Day 5 fix)
-    _rest = [v for v in pool if v['id'] not in {x['id'] for x in featured_videos}]
-    today_picks = random.sample(_rest, min(5, len(_rest))) if _rest else featured_videos[:5]
-    latest_news = get_news()[:4]
-    latest_lifetips = get_lifetips()[:4]
-    return render_template('index.html', fun_categories=fun_categories, learning_categories=learning_categories, featured_videos=featured_videos, today_picks=today_picks, latest_news=latest_news, latest_lifetips=latest_lifetips, platform_config=PLATFORM_CONFIG)
+    # 本週精選 (合併 今日推薦+精選影片, 一個區塊 8-12 卡, 唔重複)
+    pool = get_top_viewed(120)
+    featured_videos = random.sample(pool, min(10, len(pool))) if pool else get_videos(limit=10)
+    # 每區影片數 (真數字, 供 18 區入口)
+    _district_counts = _district_video_counts()
+    districts_with_count = []
+    for d in geo.DISTRICTS:
+        districts_with_count.append({**d, 'count': _district_counts.get(d['name_zh'], 0)})
+    # 三條路徑: 好去處 / 課程同服務 / 本地小店
+    _latest_news = get_news()[:6]
+    _latest_lifetips = get_lifetips()[:4]
+    latest_news = _latest_news
+    latest_lifetips = _latest_lifetips
+    return render_template('index.html',
+        fun_categories=fun_categories, learning_categories=learning_categories,
+        featured_videos=featured_videos,
+        latest_news=latest_news, latest_lifetips=latest_lifetips,
+        districts=districts_with_count, platform_config=PLATFORM_CONFIG)
 
 
 @app.route('/about')

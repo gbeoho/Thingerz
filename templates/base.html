@@ -85,6 +85,7 @@
         .nav-links{display:flex;gap:20px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
         .nav-link{font-size:.82rem;font-weight:500;color:#4b5563;transition:color .2s;position:relative;white-space:nowrap}
         .nav-cta{font-size:.8rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#6366f1,#ec4899);padding:8px 18px;border-radius:24px;transition:all .2s;white-space:nowrap;box-shadow:0 2px 14px rgba(99,102,241,.35)}
+        .nav-submit{font-size:.8rem;font-weight:600;color:#4f46e5;padding:6px 4px}
         .nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(99,102,241,.5);color:#fff}
         .nav-search{display:flex;align-items:center;gap:6px}
         .nav-search input{background:#ffffff;border:1px solid rgba(17,17,29,.12);border-radius:20px;padding:6px 14px;font-size:.82rem;color:#1f2937;outline:none;width:120px;transition:all .2s}
@@ -96,10 +97,10 @@
         .lang-dropdown{display:none;position:absolute;top:100%;right:0;margin-top:6px;background:#ffffff;border:1px solid rgba(17,17,29,.12);border-radius:12px;padding:8px;min-width:180px;max-height:340px;overflow-y:auto;z-index:200;box-shadow:0 8px 40px rgba(0,0,0,.6)}
         .lang-select.open .lang-dropdown{display:block}
         .lang-dropdown a{display:block;padding:8px 14px;font-size:.8rem;color:#4b5563;border-radius:8px;transition:all .15s}
-        .lang-dropdown a:hover{background:rgba(99,102,241,.1);color:#fff}
+        .lang-dropdown a:hover{background:rgba(99,102,241,.1);color:#1f2937}
         body{top:0!important}
         .nav-link::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:0;height:2px;background:linear-gradient(90deg,#6366f1,#ec4899);border-radius:2px;transition:width .3s}
-        .nav-link:hover{color:#fff}.nav-link:hover::after{width:100%}
+        .nav-link:hover{color:#4f46e5}.nav-link:hover::after{width:100%}
         .nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:4px;cursor:pointer}
         .nav-toggle span{display:block;width:24px;height:2px;background:#f8fafc;border-radius:2px;transition:all .3s}
 
@@ -114,6 +115,21 @@
         .hero-search button{background:linear-gradient(135deg,#6366f1,#ec4899);border:none;border-radius:24px;padding:13px 26px;font-size:.9rem;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;transition:all .2s}
         .hero-search button:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(99,102,241,.4)}
         .hero-entries{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+        /* 首頁三條路徑 (改版: 搵好去處/課程/小店) */
+        .path-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+        .path-card{display:flex;flex-direction:column;gap:8px;padding:24px 22px;background:#ffffff;border:1px solid rgba(17,17,29,.10);border-radius:16px;transition:all .25s;text-decoration:none}
+        .path-card:hover{transform:translateY(-3px);border-color:rgba(129,140,248,.45);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+        .path-icon{font-size:1.8rem;line-height:1}
+        .path-card h3{font-size:1.05rem;font-weight:700;color:#1f2937;margin:0}
+        .path-card p{font-size:.85rem;color:#4b5563;line-height:1.55;margin:0;flex:1}
+        .path-cta{font-size:.85rem;font-weight:700;color:#4f46e5}
+        @media(max-width:768px){.path-grid{grid-template-columns:1fr;gap:12px}}
+        /* 18區入口 影片數 */
+        .map-district{position:relative;display:flex;align-items:center;gap:6px;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid rgba(17,17,29,.08);font-size:.84rem;font-weight:650;color:#1f2937;transition:all .22s;white-space:nowrap;overflow:hidden}
+        .map-district:hover{transform:translateY(-2px);border-color:rgba(129,140,248,.55);background:#eef2ff;box-shadow:0 8px 24px rgba(99,102,241,.15)}
+        .map-district .md-count{font-size:.68rem;color:#6b7280;background:rgba(129,140,248,.10);padding:2px 8px;border-radius:10px;font-weight:600}
+        .map-district .md-arrow{opacity:0;font-size:.7rem;margin-left:auto;transition:all .2s}
+        .map-district:hover .md-arrow{opacity:1}
         .hero-entry{font-size:.8rem;font-weight:700;color:#f8fafc;background:rgba(17,17,29,.12);border:1px solid rgba(17,17,29,.2);padding:9px 18px;border-radius:22px;transition:all .2s}
         .hero-entry:hover{background:rgba(129,140,248,.14);border-color:rgba(129,140,248,.4);color:#fff;transform:translateY(-1px)}
         .hero-hots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:2px;background:rgba(17,17,29,.08);border:1px solid rgba(17,17,29,.16);border-radius:14px;padding:10px 16px}
@@ -720,13 +736,13 @@
                 <span>Thingerz 點搵你</span>
             </a>
             <div class="nav-links">
-                <a href="{{ url_for('index') }}" class="nav-link">首頁</a>
-                <a href="{{ url_for('about') }}" class="nav-link">平台簡介</a>
                 <a href="{{ url_for('news_list') }}" class="nav-link">好去處</a>
-                <a href="{{ url_for('lifetips_list') }}" class="nav-link">生活小知識</a>
+                <a href="{{ url_for('track_page', track='learning') }}" class="nav-link">課程服務</a>
+                <a href="{{ url_for('index') }}#featured" class="nav-link">18 區</a>
                 <a href="{{ url_for('topics_list') }}" class="nav-link">專題</a>
-                <a href="{{ url_for('submit_video') }}" class="nav-cta">+ 提交影片</a>
-                <a href="{{ url_for('contact') }}" class="nav-link">聯絡我們</a>
+                <a href="{{ url_for('bookmarks') }}" class="nav-link">收藏</a>
+                <a href="{{ url_for('submit_video') }}" class="nav-link nav-submit">提交影片</a>
+                <a href="{{ url_for('contact') }}" class="nav-link">聯絡</a>
                 <form action="{{ url_for('search') }}" method="GET" class="nav-search">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                     <input type="text" name="q" placeholder="搜尋..." value="{{ query if query else '' }}">
